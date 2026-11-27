@@ -1,0 +1,4 @@
+/* Style khusus dashboard petugas */
+.petugas-form { flex-wrap: wrap; }
+.petugas-form input,.petugas-form select { flex-basis: calc(33.333% - 10px); }
+@media(max-width:760px){.petugas-form input,.petugas-form select{flex-basis:100%}}
