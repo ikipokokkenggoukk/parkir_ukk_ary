@@ -1,4 +1,4 @@
 <?php
-header('Location: dashboard.php');
-exit;
+header("Location: dashboard.php");
+exit();
 ?>

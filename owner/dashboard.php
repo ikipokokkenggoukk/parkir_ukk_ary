@@ -1,32 +1,23 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['user_id'], $_SESSION['role']) || $_SESSION['role'] !== 'owner') {
-    header('Location: ../form_login.php');
-    exit;
+if (
+    !isset($_SESSION["user_id"], $_SESSION["role"]) ||
+    $_SESSION["role"] !== "owner"
+) {
+    header("Location: ../form_login.php");
+    exit();
 }
 
-require_once __DIR__ . '/../database/koneksi.php';
+require_once __DIR__ . "/../database/koneksi.php";
 
-$tanggalAwal = $_GET['tanggal_awal'] ?? date('Y-m-01');
-$tanggalAkhir = $_GET['tanggal_akhir'] ?? date('Y-m-d');
-
-$query = $koneksi->prepare("SELECT tr.*, k.plat_nomor, k.pemilik, a.nama_area, u.nama_lengkap
-    FROM transaksi tr
-    JOIN kendaraan k ON k.id_kendaraan=tr.id_kendaraan
-    JOIN area_parkir a ON a.id_area=tr.id_area
-    JOIN user u ON u.id_user=tr.id_user
-    WHERE DATE(tr.waktu_masuk)>=? AND DATE(tr.waktu_masuk)<=?
-    ORDER BY tr.waktu_masuk DESC");
-$query->bind_param('ss', $tanggalAwal, $tanggalAkhir);
-$query->execute();
-$rows = $query->get_result()->fetch_all(MYSQLI_ASSOC);
-
-$totalTransaksi = count($rows);
-$totalPendapatan = 0;
-foreach ($rows as $row) {
-    $totalPendapatan += (float) $row['biaya_total'];
-}
+$tanggalAwal = $tanggalAkhir = "";
+ob_start();
+require __DIR__ . "/table_laporan.php";
+$tableView = ob_get_clean();
+ob_start();
+require __DIR__ . "/form_laporan.php";
+$formView = ob_get_clean();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -41,7 +32,7 @@ foreach ($rows as $row) {
 <body class="admin-page">
 <div class="admin-layout">
     <aside class="admin-sidebar">
-        <a class="admin-brand" href="#">
+        <a class="admin-brand" href="dashboard.php#laporan">
             <span class="admin-brand-mark">P</span>
             <span>Sistem Parkir<small>Panel Owner</small></span>
         </a>
@@ -55,7 +46,7 @@ foreach ($rows as $row) {
         <header class="admin-topbar">
             <div>
                 <span class="admin-eyebrow">AREA OWNER</span>
-                <h1>Pemantauan Transaksi</h1>
+                <h1>Laporan Transaksi</h1>
             </div>
             <span class="admin-profile">O</span>
         </header>
@@ -63,16 +54,14 @@ foreach ($rows as $row) {
         <section id="laporan" class="admin-welcome">
             <div>
                 <span class="admin-eyebrow">LAPORAN PERIODE</span>
-                <h2><?= date('d-m-Y', strtotime($tanggalAwal)) ?> s/d <?= date('d-m-Y', strtotime($tanggalAkhir)) ?></h2>
+                <h2><?= date("d-m-Y", strtotime($tanggalAwal)) ?> s/d <?= date("d-m-Y", strtotime($tanggalAkhir)) ?></h2>
                 <p>Pantau transaksi dan pendapatan parkir berdasarkan periode yang dipilih.</p>
             </div>
             <span class="admin-welcome-mark">Rp</span>
         </section>
 
-        <?php
-        include __DIR__ . '/filter.php';
-        include __DIR__ . '/laporan.php';
-        ?>
+        <?= $formView ?>
+        <?= $tableView ?>
     </main>
 </div>
 </body>

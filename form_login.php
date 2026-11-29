@@ -12,7 +12,7 @@
         <a class="back-link" href="index.php">← Kembali</a>
         <span class="welcome-label">SISTEM PARKIR</span>
         <p class="login-intro">Login untuk melanjutkan.</p>
-        <?php if (isset($_GET['error']) && $_GET['error'] === 'invalid'): ?>
+        <?php if (isset($_GET["error"]) && $_GET["error"] === "invalid"): ?>
             <p class="login-error" role="alert">Username, password, atau level akun tidak sesuai.</p>
         <?php endif; ?>
         <form name="f_login" method="post" action="admin/loginexe.php">

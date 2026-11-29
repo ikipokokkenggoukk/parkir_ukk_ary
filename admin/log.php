@@ -10,9 +10,12 @@
             <tbody>
                 <?php foreach ($logRows as $row): ?>
                     <tr>
-                        <td><?= date('d-m-Y H:i', strtotime($row['waktu_aktivitas'])) ?></td>
-                        <td><?= htmlspecialchars($row['nama_lengkap']) ?></td>
-                        <td><?= htmlspecialchars($row['aktivitas']) ?></td>
+                        <td><?= date(
+                            "d-m-Y H:i",
+                            strtotime($row["waktu_aktivitas"]),
+                        ) ?></td>
+                        <td><?= htmlspecialchars($row["nama_lengkap"]) ?></td>
+                        <td><?= htmlspecialchars($row["aktivitas"]) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -22,15 +25,20 @@
     <h3 class="section-gap">Transaksi</h3>
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Plat</th><th>Pemilik</th><th>Area</th><th>Masuk</th><th>Status</th></tr></thead>
+        <thead><tr><th>Plat</th><th>Area</th><th>Masuk</th><th>Keluar</th><th>Status</th></tr></thead>
             <tbody>
                 <?php foreach ($transaksiRows as $row): ?>
                     <tr>
-                        <td><?= htmlspecialchars($row['plat_nomor']) ?></td>
-                        <td><?= htmlspecialchars($row['pemilik']) ?></td>
-                        <td><?= htmlspecialchars($row['nama_area']) ?></td>
-                        <td><?= date('d-m-Y H:i', strtotime($row['waktu_masuk'])) ?></td>
-                        <td><?= htmlspecialchars($row['status']) ?></td>
+                        <td><?= htmlspecialchars($row["plat_nomor"]) ?></td>
+                        <td><?= htmlspecialchars($row["nama_area"]) ?></td>
+                        <td><?= date(
+                            "d-m-Y H:i",
+                            strtotime($row["waktu_masuk"]),
+                        ) ?></td>
+                        <td><?= $row["waktu_keluar"]
+                            ? date("d-m-Y H:i", strtotime($row["waktu_keluar"]))
+                            : "-" ?></td>
+                        <td><?= htmlspecialchars($row["status"]) ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

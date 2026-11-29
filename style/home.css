@@ -1,2 +1,75 @@
 /* Style khusus halaman beranda */
-.home-page { display:flex;min-height:100vh;flex-direction:column;padding:0 24px;background:#f4f6fa; }.home-header { display:flex;width:min(100%,1120px);min-height:76px;align-items:center;justify-content:space-between;margin:auto;border-bottom:1px solid #e2e7ef; }.home-brand,.home-nav-link { color:#172033;font-weight:700;text-decoration:none; }.home-nav { display:flex;gap:8px; }.home-nav-link { padding:10px 14px;border-radius:7px;font-size:14px; }.home-nav-link.active { color:#4f46e5;background:#eeedff; }.home-content { width:min(100%,1120px);flex:1;margin:auto;padding:40px 0; }.welcome-card { display:flex;min-height:230px;align-items:center;justify-content:space-between;padding:40px 48px;background:#fff;border:1px solid #e6eaf0;border-radius:16px; }.welcome-mark { display:grid;width:112px;height:112px;place-items:center;border-radius:28px;color:#fff;background:#4f46e5;font-size:48px;font-weight:700; }.feature-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:16px; }.feature-card { min-height:160px;padding:22px;background:#fff;border:1px solid #e6eaf0;border-radius:12px; }
+.home-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  padding: 0 24px;
+  background: #f4f6fa;
+}
+.home-header {
+  display: flex;
+  width: min(100%, 1120px);
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  margin: auto;
+  border-bottom: 1px solid #e2e7ef;
+}
+.home-brand,
+.home-nav-link {
+  color: #172033;
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-nav {
+  display: flex;
+  gap: 8px;
+}
+.home-nav-link {
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.home-nav-link.active {
+  color: #4f46e5;
+  background: #eeedff;
+}
+.home-content {
+  width: min(100%, 1120px);
+  flex: 1;
+  margin: auto;
+  padding: 40px 0;
+}
+.welcome-card {
+  display: flex;
+  min-height: 230px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40px 48px;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 16px;
+}
+.welcome-mark {
+  display: grid;
+  width: 112px;
+  height: 112px;
+  place-items: center;
+  border-radius: 28px;
+  color: #fff;
+  background: #4f46e5;
+  font-size: 48px;
+  font-weight: 700;
+}
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.feature-card {
+  min-height: 160px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+}

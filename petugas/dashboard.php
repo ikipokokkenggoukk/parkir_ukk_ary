@@ -1,17 +1,31 @@
 <?php
 session_start();
 
-if (!isset($_SESSION['user_id'], $_SESSION['role']) || $_SESSION['role'] !== 'petugas') {
-    header('Location: ../form_login.php');
-    exit;
+if (
+    !isset($_SESSION["user_id"], $_SESSION["role"]) ||
+    $_SESSION["role"] !== "petugas"
+) {
+    header("Location: ../form_login.php");
+    exit();
 }
 
-require_once __DIR__ . '/../database/koneksi.php';
+require_once __DIR__ . "/../database/koneksi.php";
 
-$jenisRows = $koneksi->query('SELECT * FROM jenis_kendaraan ORDER BY nama_jenis')->fetch_all(MYSQLI_ASSOC);
-$areaRows = $koneksi->query('SELECT * FROM area_parkir ORDER BY nama_area')->fetch_all(MYSQLI_ASSOC);
-$aktifRows = $koneksi->query("SELECT tr.*, k.plat_nomor, k.pemilik, a.nama_area FROM transaksi tr JOIN kendaraan k ON k.id_kendaraan=tr.id_kendaraan JOIN area_parkir a ON a.id_area=tr.id_area WHERE tr.status='masuk' ORDER BY tr.waktu_masuk DESC")->fetch_all(MYSQLI_ASSOC);
-$riwayatRows = $koneksi->query("SELECT tr.*, k.plat_nomor, k.pemilik, a.nama_area FROM transaksi tr JOIN kendaraan k ON k.id_kendaraan=tr.id_kendaraan JOIN area_parkir a ON a.id_area=tr.id_area ORDER BY tr.waktu_masuk DESC LIMIT 30")->fetch_all(MYSQLI_ASSOC);
+$csrfToken = $_SESSION["csrf_token"] ?? bin2hex(random_bytes(32));
+$_SESSION["csrf_token"] = $csrfToken;
+$jenisRows = $koneksi->query("SELECT * FROM jenis_kendaraan ORDER BY nama_jenis")->fetch_all(MYSQLI_ASSOC);
+$kendaraanRows = $koneksi
+    ->query(
+        "SELECT id_kendaraan, plat_nomor, jenis_kendaraan, COALESCE(warna, '') AS warna FROM kendaraan ORDER BY plat_nomor",
+    )
+    ->fetch_all(MYSQLI_ASSOC);
+$areaRows = $koneksi->query("SELECT * FROM area_parkir ORDER BY nama_area")->fetch_all(MYSQLI_ASSOC);
+$views = [];
+foreach (["form_kendaraan.php", "form_checkin.php", "table_transaksi.php"] as $file) {
+    ob_start();
+    require __DIR__ . "/" . $file;
+    $views[$file] = ob_get_clean();
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -25,14 +39,12 @@ $riwayatRows = $koneksi->query("SELECT tr.*, k.plat_nomor, k.pemilik, a.nama_are
 <body class="admin-page">
 <div class="admin-layout">
     <aside class="admin-sidebar">
-        <a class="admin-brand" href="#">
+        <a class="admin-brand" href="dashboard.php#kendaraan">
             <span class="admin-brand-mark">P</span>
             <span>Sistem Parkir<small>Panel Petugas</small></span>
         </a>
         <nav class="admin-menu">
-            <a class="admin-menu-link active" href="#checkin">Check In</a>
-            <a class="admin-menu-link" href="#aktif">Parkir Aktif</a>
-            <a class="admin-menu-link" href="#riwayat">Riwayat</a>
+            <a class="admin-menu-link active" href="#transaksi">Transaksi Parkir</a>
         </nav>
         <a class="admin-back-link" href="../logout.php">Keluar</a>
     </aside>
@@ -46,19 +58,27 @@ $riwayatRows = $koneksi->query("SELECT tr.*, k.plat_nomor, k.pemilik, a.nama_are
             <span class="admin-profile">PT</span>
         </header>
 
-        <?php if (isset($_GET['pesan'])): ?>
+        <?php if (isset($_GET["pesan"])): ?>
             <p class="notice">
-                <?= $_GET['pesan'] === 'checkin'
-                    ? 'Check-in berhasil.'
-                    : ($_GET['pesan'] === 'checkout' ? 'Check-out berhasil.' : 'Kendaraan masih memiliki transaksi aktif.') ?>
+                <?= match ($_GET["pesan"]) {
+                    "checkin" => "Check-in berhasil.",
+                    "checkout" => "Check-out berhasil.",
+                    "aktif" => "Kendaraan masih memiliki transaksi aktif.",
+                    "tarif" => "Tarif untuk jenis kendaraan ini belum tersedia.",
+                    "kendaraan" => "Kendaraan berhasil didaftarkan.",
+                    "kendaraan_hapus" => "Kendaraan beserta riwayat transaksinya berhasil dihapus.",
+                    "duplikat" => "Plat nomor kendaraan sudah terdaftar.",
+                    "transaksi_edit" => "Transaksi berhasil diperbarui.",
+                    "gagal_edit" => "Perubahan transaksi gagal. Periksa data, status, dan kapasitas area.",
+                    default
+                        => "Data tidak valid. Periksa kembali input dan kapasitas area.",
+                } ?>
             </p>
         <?php endif; ?>
 
-        <?php
-        include __DIR__ . '/checkin.php';
-        include __DIR__ . '/aktif.php';
-        include __DIR__ . '/riwayat.php';
-        ?>
+        <?= $views["form_kendaraan.php"] ?>
+        <?= $views["form_checkin.php"] ?>
+        <?= $views["table_transaksi.php"] ?>
     </main>
 </div>
 </body>
